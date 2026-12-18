@@ -1,4 +1,4 @@
-import { Lightbulb, Handshake, MountainSnow, Flame, Laugh, Moon, Heart } from 'lucide-react'
+import { Lightbulb, Handshake, Shield, Flame, Laugh, Moon, Heart } from 'lucide-react'
 
 export const EVENT = {
   title: 'Premios del Equipo',
@@ -21,7 +21,7 @@ export const NAMES = TEAMS.flatMap((t) => t.members)
 export const CATEGORIES = [
   { id: 'innovacion', name: 'Innovación', desc: 'Trae ideas nuevas y encuentra mejores formas de hacer las cosas.', icon: Lightbulb, nominees: null },
   { id: 'colaboracion', name: 'Colaboración', desc: 'Siempre da una mano y hace que el equipo funcione mejor.', icon: Handshake, nominees: null },
-  { id: 'superacion', name: 'Superación', desc: 'Creció este año y se animó a nuevos retos.', icon: MountainSnow, nominees: null },
+  { id: 'coraje', name: 'Coraje', desc: 'Se atreve con lo difícil y enfrenta los retos sin miedo.', icon: Shield, nominees: null },
   { id: 'pasion', name: 'Pasión por el servicio', desc: 'Pone el corazón en lo que hace y siempre da la milla extra.', icon: Flame, nominees: null },
   { id: 'humor', name: 'Sentido del Humor', desc: 'Nos saca una sonrisa hasta en los días más pesados.', icon: Laugh, nominees: null },
   { id: 'lechucero', name: 'Lechucero', desc: 'Es el alma de la fiesta y nunca se pierde una salida.', icon: Moon, nominees: null },

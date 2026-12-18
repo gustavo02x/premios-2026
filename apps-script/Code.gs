@@ -11,7 +11,7 @@
  */
 const PIN = '2026'; // 👉 cámbialo por tu PIN de administrador
 const SHEET_NAME = 'Votos';
-const CATS = ['innovacion', 'colaboracion', 'superacion', 'pasion', 'humor', 'lechucero', 'romantico'];
+const CATS = ['innovacion', 'colaboracion', 'coraje', 'pasion', 'humor', 'lechucero', 'romantico'];
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
