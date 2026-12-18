@@ -24,6 +24,6 @@ export const CATEGORIES = [
   { id: 'coraje', name: 'Coraje', desc: 'Se atreve con lo difícil y enfrenta los retos sin miedo.', icon: Shield, nominees: null },
   { id: 'pasion', name: 'Pasión por el servicio', desc: 'Pone el corazón en lo que hace y siempre da la milla extra.', icon: Flame, nominees: null },
   { id: 'humor', name: 'Sentido del Humor', desc: 'Nos saca una sonrisa hasta en los días más pesados.', icon: Laugh, nominees: null },
-  { id: 'lechucero', name: 'Lechucero', desc: 'Es el alma de la fiesta y nunca se pierde una salida.', icon: Moon, nominees: null },
+  { id: 'lechucero', name: 'Lechucero', desc: 'Su energía no se apaga, ni de día ni de noche.', icon: Moon, nominees: null },
   { id: 'integraciones', name: 'Mr/Ms Integraciones', desc: 'Vivió cada integración al máximo y lo dio todo en cada reunión.', icon: PartyPopper, nominees: null },
 ]
