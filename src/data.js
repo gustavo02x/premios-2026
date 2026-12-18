@@ -1,4 +1,4 @@
-import { Lightbulb, Handshake, Shield, Flame, Laugh, Moon, Heart } from 'lucide-react'
+import { Lightbulb, Handshake, Shield, Flame, Laugh, Moon, PartyPopper } from 'lucide-react'
 
 export const EVENT = {
   title: 'PEIN Awards',
@@ -25,5 +25,5 @@ export const CATEGORIES = [
   { id: 'pasion', name: 'Pasión por el servicio', desc: 'Pone el corazón en lo que hace y siempre da la milla extra.', icon: Flame, nominees: null },
   { id: 'humor', name: 'Sentido del Humor', desc: 'Nos saca una sonrisa hasta en los días más pesados.', icon: Laugh, nominees: null },
   { id: 'lechucero', name: 'Lechucero', desc: 'Es el alma de la fiesta y nunca se pierde una salida.', icon: Moon, nominees: null },
-  { id: 'romantico', name: 'Romántico del Año', desc: 'Siempre tiene un detalle y una palabra bonita para todos.', icon: Heart, nominees: null },
+  { id: 'integraciones', name: 'Mr/Ms Integraciones', desc: 'Vivió cada integración al máximo y lo dio todo en cada reunión.', icon: PartyPopper, nominees: null },
 ]
