@@ -7,6 +7,7 @@ export const TEST_PIN = '2026'
 const DRAFT_KEY = 'premios2026:draft'
 const VOTED_KEY = 'premios2026:voted'
 const DB_KEY = 'premios2026:testdb'
+const DEVICE_KEY = 'premios2026:device'
 
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } },
@@ -87,38 +88,47 @@ export async function resetVotes(pin) {
   return res.ok ? res : fail(res)
 }
 
-export async function submitVotes({ voter, votes }) {
+// Código anónimo de este celular: si alguien vuelve a votar desde el mismo
+// dispositivo, se reemplaza su voto anterior en lugar de sumar otro.
+function deviceId() {
+  let id = store.get(DEVICE_KEY)
+  if (!id) {
+    id = (crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`).replace(/-/g, '').slice(0, 16)
+    store.set(DEVICE_KEY, id)
+  }
+  return id
+}
+
+export async function submitVotes({ votes }) {
+  const id = deviceId()
   let res
   if (TEST_MODE) {
     await wait(1000)
     const d = testDb.load()
     if (!d.open) res = { ok: false, error: 'closed' }
     else {
-      const rows = d.rows.filter((r) => r.voter !== voter)
-      testDb.save({ ...d, rows: [...rows, { voter, votes }] })
+      const rows = d.rows.filter((r) => r.id !== id)
+      testDb.save({ ...d, rows: [...rows, { id, votes }] })
       res = { ok: true }
     }
   } else {
-    res = await post({ action: 'vote', voter, votes })
+    res = await post({ action: 'vote', id, votes })
   }
   if (!res.ok) fail(res)
-  store.set(VOTED_KEY, { voter, at: new Date().toISOString() })
+  store.set(VOTED_KEY, { at: new Date().toISOString() })
   store.del(DRAFT_KEY)
 }
 
 /** Solo modo prueba: llena la hoja falsa con votos al azar para ver el panel y la ceremonia. */
 export function seedDemo(names, cats) {
-  const pick = (arr, not) => {
-    const pool = arr.filter((n) => n !== not)
+  const pick = (pool) => {
     // algunos nombres "favoritos" para que haya ganadores claros
     const fav = pool.slice(0, 6)
     return Math.random() < 0.55 ? fav[Math.floor(Math.random() * fav.length)] : pool[Math.floor(Math.random() * pool.length)]
   }
-  const shuffled = [...names].sort(() => Math.random() - 0.5)
-  const voters = shuffled.slice(0, Math.max(1, names.length - 6))
-  const rows = voters.map((voter) => ({
-    voter,
-    votes: Object.fromEntries(cats.map((c) => [c.id, pick([...names].sort(() => Math.random() - 0.5), voter)])),
+  const rows = Array.from({ length: Math.max(1, names.length - 6) }, (_, i) => ({
+    id: `demo${i}`,
+    votes: Object.fromEntries(cats.map((c) => [c.id, pick([...names].sort(() => Math.random() - 0.5))])),
   }))
   testDb.save({ ...testDb.load(), rows })
 }

@@ -1,5 +1,5 @@
 /**
- * Premios del Equipo 2026: "base de datos" de votos en Google Sheets.
+ * PEIN Awards 2026: "base de datos" de votos anónimos en Google Sheets.
  *
  * Cómo instalarlo (5 minutos):
  * 1. Crea una hoja nueva en sheets.google.com (ponle "Votos Premios 2026").
@@ -39,18 +39,19 @@ function doPost(e) {
 
   // Voto
   if (!isOpen_()) return json_({ ok: false, error: 'closed' });
-  const voter = clean_(body.voter);
+  // Código anónimo del celular: no identifica a la persona, solo evita votos duplicados.
+  const id = clean_(body.id);
   const votes = body.votes || {};
-  if (!voter) return json_({ ok: false, error: 'voter' });
+  if (!id) return json_({ ok: false, error: 'id' });
 
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
     const sh = sheet_();
-    const row = [new Date(), voter].concat(CATS.map(function (c) { return clean_(votes[c]); }));
-    const voters = sh.getLastRow() > 1 ? sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues() : [];
-    const i = voters.findIndex(function (r) { return r[0] === voter; });
-    // Si la persona vuelve a votar, se reemplaza su voto anterior.
+    const row = [new Date(), id].concat(CATS.map(function (c) { return clean_(votes[c]); }));
+    const ids = sh.getLastRow() > 1 ? sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues() : [];
+    const i = ids.findIndex(function (r) { return String(r[0]) === id; });
+    // Si votan de nuevo desde el mismo celular, se reemplaza el voto anterior.
     if (i >= 0) sh.getRange(i + 2, 1, 1, row.length).setValues([row]);
     else sh.appendRow(row);
   } finally {
@@ -68,7 +69,7 @@ function sheet_() {
   let sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME);
-    sh.appendRow(['Fecha', 'Votante'].concat(CATS));
+    sh.appendRow(['Fecha', 'Código anónimo'].concat(CATS));
     sh.setFrozenRows(1);
   }
   return sh;
@@ -80,7 +81,7 @@ function readRows_() {
   return sh.getRange(2, 1, sh.getLastRow() - 1, CATS.length + 2).getValues().map(function (r) {
     const votes = {};
     CATS.forEach(function (c, i) { votes[c] = String(r[i + 2] || '').replace(/^'/, ''); });
-    return { voter: String(r[1]).replace(/^'/, ''), votes: votes };
+    return { votes: votes };
   });
 }
 

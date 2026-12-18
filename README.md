@@ -1,4 +1,4 @@
-# Premios del Equipo 2026: web de votación
+# PEIN Awards 2026: web de votación anónima
 
 ## Cómo correrla
 ```

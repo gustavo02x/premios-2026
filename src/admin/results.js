@@ -1,4 +1,4 @@
-import { CATEGORIES, NAMES } from '../data'
+import { CATEGORIES } from '../data'
 
 /** Cuenta votos por categoría: ranking, ganadores (empates incluidos) y nominados (top 3). */
 export function tally(rows) {
@@ -21,9 +21,4 @@ export function tally(rows) {
     const total = ranking.reduce((s, x) => s + x.votes, 0)
     return { cat, ranking, winners, nominees, total }
   })
-}
-
-export function missingVoters(rows) {
-  const voted = new Set(rows.map((r) => r.voter))
-  return NAMES.filter((n) => !voted.has(n))
 }

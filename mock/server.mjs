@@ -23,7 +23,7 @@ http.createServer((req, res) => {
       return send(res, { ok: true, open })
     }
     if (!open) return send(res, { ok: false, error: 'closed' })
-    rows = rows.filter((r) => r.voter !== b.voter).concat({ voter: b.voter, votes: b.votes })
+    rows = rows.filter((r) => r.id !== b.id).concat({ id: b.id, votes: b.votes })
     send(res, { ok: true })
   })
 }).listen(8787, () => console.log('mock on 8787'))

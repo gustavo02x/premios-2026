@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import Background from './components/Background'
 import Intro from './components/Intro'
-import Who from './components/Who'
 import Vote from './components/Vote'
 import Review from './components/Review'
 import Done from './components/Done'
@@ -20,9 +19,9 @@ const slide = {
 
 export default function App() {
   const [state, setState] = useState(() => {
-    if (hasVoted()) return { screen: 'done', voter: null, votes: {}, idx: 0, fresh: false }
+    if (hasVoted()) return { screen: 'done', votes: {}, idx: 0, fresh: false }
     const d = loadDraft()
-    return d && d.screen !== 'done' && d.screen !== 'closed' ? { ...d, fresh: false } : { screen: 'intro', voter: null, votes: {}, idx: 0 }
+    return d && ['vote', 'review'].includes(d.screen) ? { screen: d.screen, votes: d.votes || {}, idx: d.idx || 0 } : { screen: 'intro', votes: {}, idx: 0 }
   })
   const [dir, setDir] = useState(1)
   const [fromReview, setFromReview] = useState(false)
@@ -30,12 +29,12 @@ export default function App() {
   const [error, setError] = useState('')
   const timer = useRef(null)
 
-  const { screen, voter, votes, idx } = state
+  const { screen, votes, idx } = state
   const set = (patch) => setState((s) => ({ ...s, ...patch }))
 
   useEffect(() => {
-    if (screen !== 'done' && screen !== 'closed') saveDraft({ screen, voter, votes, idx })
-  }, [screen, voter, votes, idx])
+    if (screen !== 'done' && screen !== 'closed') saveDraft({ screen, votes, idx })
+  }, [screen, votes, idx])
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
@@ -58,10 +57,9 @@ export default function App() {
   }
 
   const cat = CATEGORIES[idx]
-  // Opciones agrupadas por equipo, sin la persona que vota (y solo finalistas si hay segunda ronda).
+  // Opciones agrupadas por equipo (solo finalistas si hay segunda ronda).
   const teamsFor = (c) => {
     const allowed = new Set(c.nominees?.length ? c.nominees : NAMES)
-    allowed.delete(voter)
     return TEAMS.map((t) => ({ ...t, members: t.members.filter((n) => allowed.has(n)) })).filter((t) => t.members.length)
   }
 
@@ -76,7 +74,7 @@ export default function App() {
       setFromReview(false)
       return go('review', {}, -1)
     }
-    if (idx === 0) go('who', {}, -1)
+    if (idx === 0) go('intro', {}, -1)
     else go('vote', { idx: idx - 1 }, -1)
   }
 
@@ -86,17 +84,11 @@ export default function App() {
     timer.current = setTimeout(next, AUTO_NEXT_MS)
   }
 
-  const pickVoter = (name) => {
-    // Si cambia de identidad, borra votos hacia sí mismo.
-    const clean = Object.fromEntries(Object.entries(votes).filter(([, v]) => v !== name))
-    set({ voter: name, votes: clean })
-  }
-
   const send = async () => {
     setSending(true)
     setError('')
     try {
-      await submitVotes({ voter, votes })
+      await submitVotes({ votes })
       go('done', { fresh: true })
     } catch (e) {
       if (e.code === 'closed') go('closed')
@@ -109,7 +101,7 @@ export default function App() {
   const reset = () => {
     resetAll()
     setFromReview(false)
-    go('intro', { voter: null, votes: {}, idx: 0, fresh: false }, -1)
+    go('intro', { votes: {}, idx: 0, fresh: false }, -1)
   }
 
   const key = screen === 'vote' ? `vote-${idx}` : screen
@@ -119,10 +111,7 @@ export default function App() {
       <Background />
       <AnimatePresence mode="wait" custom={dir} initial={false}>
         <motion.main key={key} custom={dir} variants={slide} initial="enter" animate="center" exit="exit">
-          {screen === 'intro' && <Intro onStart={() => go(voter ? 'vote' : 'who')} />}
-          {screen === 'who' && (
-            <Who voter={voter} onPick={pickVoter} onBack={() => go('intro', {}, -1)} onNext={() => go('vote', { idx: 0 })} />
-          )}
+          {screen === 'intro' && <Intro onStart={() => go('vote', { idx: 0 })} />}
           {screen === 'vote' && (
             <Vote
               cat={cat}

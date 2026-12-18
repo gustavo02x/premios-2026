@@ -1,7 +1,7 @@
 import { Lightbulb, Handshake, Shield, Flame, Laugh, Moon, Heart } from 'lucide-react'
 
 export const EVENT = {
-  title: 'Premios del Equipo',
+  title: 'PEIN Awards',
   year: '2026',
 }
 

@@ -4,7 +4,7 @@ import { Lock, LockOpen, MonitorPlay, QrCode, RefreshCw, Sparkles, Trash2, Users
 import Background from '../components/Background'
 import logo from '../assets/logo.webp'
 import Ceremony from './Ceremony'
-import { tally, missingVoters } from './results'
+import { tally } from './results'
 import { CATEGORIES, NAMES } from '../data'
 import { getResults, setOpen, resetVotes, seedDemo, TEST_MODE, TEST_PIN } from '../api'
 
@@ -48,7 +48,6 @@ export default function Admin() {
   }, [pin, ceremony, load])
 
   const results = useMemo(() => (data ? tally(data.rows) : []), [data])
-  const missing = useMemo(() => (data ? missingVoters(data.rows) : []), [data])
 
   if (!pin || !data) return <PinGate onSubmit={(p) => { session.set(p); setPin(p) }} error={error} loading={!!pin && !data} />
 
@@ -126,13 +125,6 @@ export default function Admin() {
             </button>
           </div>
         </section>
-
-        {missing.length > 0 && (
-          <details className="missing">
-            <summary>Faltan votar: {missing.length}</summary>
-            <div className="missing-list">{missing.map((n) => <span key={n}>{n}</span>)}</div>
-          </details>
-        )}
 
         <section className="cat-grid">
           {results.map(({ cat, ranking, total }, i) => {
