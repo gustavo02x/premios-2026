@@ -7,10 +7,11 @@ export const EVENT = {
 
 // 👉 Aquí van los nombres reales, agrupados por equipo.
 export const TEAMS = [
-  { name: 'Gerente', members: ['Nombre 1', 'Nombre 2', 'Nombre 3', 'Nombre 4', 'Nombre 5', 'Nombre 6', 'Nombre 7'] },
-  { name: 'Team 1', members: ['Nombre 8', 'Nombre 9', 'Nombre 10', 'Nombre 11', 'Nombre 12', 'Nombre 13'] },
-  { name: 'Team 2', members: ['Nombre 14', 'Nombre 15', 'Nombre 16', 'Nombre 17', 'Nombre 18', 'Nombre 19'] },
-  { name: 'Team 3', members: ['Nombre 20', 'Nombre 21', 'Nombre 22', 'Nombre 23', 'Nombre 24', 'Nombre 25'] },
+  { name: 'Gerencia', members: ['Andrés'] },
+  { name: 'Planning', members: ['Juli', 'Renato', 'Omar', 'Alvites', 'Paola', 'Diego P'] },
+  { name: 'Inteligencia', members: ['Mar', 'Vanessa', 'Sebas F', 'Francis', 'Eduardo', 'Davis', 'Jazmín', 'Vale', 'Cris', 'Aarón', 'Claudia'] },
+  { name: 'Data', members: ['Diego', 'Luis', 'Sebas E', 'Piero', 'Anthony', 'Katts'] },
+  { name: 'Desarrollo Comercial', short: 'Desarrollo', members: ['Elva', 'Gustavo', 'Bryan', 'Carlos', 'Mariana'] },
 ]
 
 export const NAMES = TEAMS.flatMap((t) => t.members)

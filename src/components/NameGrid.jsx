@@ -51,7 +51,7 @@ export default function NameGrid({ teams, selected, onSelect, groupId }) {
         )}
         {teams.length > 1 && (
           <div className="chips" role="tablist" aria-label="Equipos">
-            {[ALL, ...teams.map((t) => t.name)].map((name) => (
+            {[{ name: ALL }, ...teams].map(({ name, short }) => (
               <button
                 key={name}
                 type="button"
@@ -63,7 +63,7 @@ export default function NameGrid({ teams, selected, onSelect, groupId }) {
                 {team === name && (
                   <motion.span layoutId={`chip-${groupId}`} className="chip-sel" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />
                 )}
-                <span className="chip-text">{name}</span>
+                <span className="chip-text">{short || name}</span>
               </button>
             ))}
           </div>

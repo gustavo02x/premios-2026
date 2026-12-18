@@ -52,7 +52,7 @@ export default function App() {
   const teamsFor = (c) => {
     const allowed = new Set(c.nominees?.length ? c.nominees : NAMES)
     allowed.delete(voter)
-    return TEAMS.map((t) => ({ name: t.name, members: t.members.filter((n) => allowed.has(n)) })).filter((t) => t.members.length)
+    return TEAMS.map((t) => ({ ...t, members: t.members.filter((n) => allowed.has(n)) })).filter((t) => t.members.length)
   }
 
   const next = () => {
