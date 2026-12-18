@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import NameGrid from './NameGrid'
 import Title from './Title'
 
-const INTRO_MS = 2300
+const INTRO_MS = 4300
 const spring = { type: 'spring', stiffness: 130, damping: 22 }
 
 // Cada categoría abre con su nombre en grande; luego el encabezado se encoge
