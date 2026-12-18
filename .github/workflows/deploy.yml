@@ -27,10 +27,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # La URL del Apps Script está en .env.production
       - run: npm run build
-        env:
-          # URL del Apps Script (Settings → Secrets and variables → Actions → Variables → VOTES_ENDPOINT)
-          VITE_VOTES_ENDPOINT: ${{ vars.VOTES_ENDPOINT }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
