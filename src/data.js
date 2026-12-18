@@ -19,11 +19,11 @@ export const NAMES = TEAMS.flatMap((t) => t.members)
 // Segunda ronda: pon en "nominees" los 3 finalistas de cada categoría,
 // por ejemplo nominees: ['Ana', 'Luis', 'Carla']. Con null se vota entre todos.
 export const CATEGORIES = [
-  { id: 'innovacion', name: 'Innovación', desc: 'Hizo la macro, el query o la idea que nos cambió la vida.', icon: Lightbulb, nominees: null },
-  { id: 'colaboracion', name: 'Colaboración', desc: 'Siempre te desatora cuando estás trabado y nunca te deja solo.', icon: Handshake, nominees: null },
-  { id: 'superacion', name: 'Superación', desc: 'Aprendió algo nuevo, asumió un nuevo rol o se animó a algo que antes no hacía.', icon: MountainSnow, nominees: null },
-  { id: 'pasion', name: 'Pasión por el servicio', desc: 'Saca el requerimiento imposible a última hora.', icon: Flame, nominees: null },
-  { id: 'humor', name: 'Sentido del Humor', desc: 'Nos saca una risa hasta en pleno cierre de mes.', icon: Laugh, nominees: null },
-  { id: 'lechucero', name: 'Lechucero', desc: 'El último en irse de la integración y el que siempre arma el after.', icon: Moon, nominees: null },
-  { id: 'romantico', name: 'Romántico del Año', desc: 'Nunca olvida un cumpleaños, siempre trae un detallito y tiene la frase más cursi del chat.', icon: Heart, nominees: null },
+  { id: 'innovacion', name: 'Innovación', desc: 'Trae ideas nuevas y encuentra mejores formas de hacer las cosas.', icon: Lightbulb, nominees: null },
+  { id: 'colaboracion', name: 'Colaboración', desc: 'Siempre da una mano y hace que el equipo funcione mejor.', icon: Handshake, nominees: null },
+  { id: 'superacion', name: 'Superación', desc: 'Creció este año y se animó a nuevos retos.', icon: MountainSnow, nominees: null },
+  { id: 'pasion', name: 'Pasión por el servicio', desc: 'Pone el corazón en lo que hace y siempre da la milla extra.', icon: Flame, nominees: null },
+  { id: 'humor', name: 'Sentido del Humor', desc: 'Nos saca una sonrisa hasta en los días más pesados.', icon: Laugh, nominees: null },
+  { id: 'lechucero', name: 'Lechucero', desc: 'Es el alma de la fiesta y nunca se pierde una salida.', icon: Moon, nominees: null },
+  { id: 'romantico', name: 'Romántico del Año', desc: 'Siempre tiene un detalle y una palabra bonita para todos.', icon: Heart, nominees: null },
 ]
