@@ -1,10 +1,12 @@
-// Dónde se envían los votos. Si VITE_VOTES_ENDPOINT está vacío, la web
-// funciona en "modo prueba": simula el envío y no guarda nada en ningún servidor.
+// Conexión con la "base de datos" de votos (Google Sheets + Apps Script).
+// Sin VITE_VOTES_ENDPOINT la web funciona en MODO PRUEBA: guarda todo en este navegador.
 export const ENDPOINT = import.meta.env.VITE_VOTES_ENDPOINT || ''
 export const TEST_MODE = !ENDPOINT
+export const TEST_PIN = '2026'
 
 const DRAFT_KEY = 'premios2026:draft'
 const VOTED_KEY = 'premios2026:voted'
+const DB_KEY = 'premios2026:testdb'
 
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } },
@@ -17,19 +19,106 @@ export const saveDraft = (d) => store.set(DRAFT_KEY, d)
 export const hasVoted = () => !!store.get(VOTED_KEY)
 export const resetAll = () => { store.del(DRAFT_KEY); store.del(VOTED_KEY) }
 
-export async function submitVotes({ voter, votes }) {
-  const payload = { voter, votes, sentAt: new Date().toISOString() }
+// ---------- Modo prueba: una "hoja" falsa en localStorage ----------
+const testDb = {
+  load: () => store.get(DB_KEY) || { open: true, rows: [] },
+  save: (d) => store.set(DB_KEY, d),
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+
+// ---------- Llamadas reales ----------
+async function get(params) {
+  const res = await fetch(`${ENDPOINT}?${new URLSearchParams(params)}`)
+  if (!res.ok) throw new Error('net')
+  return res.json()
+}
+async function post(body) {
+  // text/plain evita el preflight CORS de Google Apps Script.
+  const res = await fetch(ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body),
+  })
+  if (!res.ok) throw new Error('net')
+  return res.json()
+}
+const fail = (res) => {
+  const e = new Error(res.error || 'error')
+  e.code = res.error
+  throw e
+}
+
+/** Estado público: si la votación está abierta y cuántos votaron. */
+export async function getStatus() {
   if (TEST_MODE) {
-    await new Promise((r) => setTimeout(r, 1200))
-  } else {
-    // text/plain evita el preflight CORS (sirve para Google Apps Script).
-    const res = await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload),
-    })
-    if (!res.ok) throw new Error('No se pudo enviar')
+    const d = testDb.load()
+    return { ok: true, open: d.open, count: d.rows.length }
   }
-  store.set(VOTED_KEY, { voter, at: payload.sentAt })
+  return get({ action: 'status' })
+}
+
+/** Resultados completos (solo admin, con PIN). */
+export async function getResults(pin) {
+  if (TEST_MODE) {
+    await wait(250)
+    if (pin !== TEST_PIN) return { ok: false, error: 'pin' }
+    const d = testDb.load()
+    return { ok: true, open: d.open, rows: d.rows }
+  }
+  return get({ action: 'results', pin })
+}
+
+export async function setOpen(pin, open) {
+  if (TEST_MODE) {
+    const d = testDb.load()
+    testDb.save({ ...d, open })
+    return { ok: true, open }
+  }
+  const res = await post({ action: 'setOpen', pin, open })
+  return res.ok ? res : fail(res)
+}
+
+export async function resetVotes(pin) {
+  if (TEST_MODE) {
+    testDb.save({ ...testDb.load(), rows: [] })
+    return { ok: true }
+  }
+  const res = await post({ action: 'reset', pin })
+  return res.ok ? res : fail(res)
+}
+
+export async function submitVotes({ voter, votes }) {
+  let res
+  if (TEST_MODE) {
+    await wait(1000)
+    const d = testDb.load()
+    if (!d.open) res = { ok: false, error: 'closed' }
+    else {
+      const rows = d.rows.filter((r) => r.voter !== voter)
+      testDb.save({ ...d, rows: [...rows, { voter, votes }] })
+      res = { ok: true }
+    }
+  } else {
+    res = await post({ action: 'vote', voter, votes })
+  }
+  if (!res.ok) fail(res)
+  store.set(VOTED_KEY, { voter, at: new Date().toISOString() })
   store.del(DRAFT_KEY)
+}
+
+/** Solo modo prueba: llena la hoja falsa con votos al azar para ver el panel y la ceremonia. */
+export function seedDemo(names, cats) {
+  const pick = (arr, not) => {
+    const pool = arr.filter((n) => n !== not)
+    // algunos nombres "favoritos" para que haya ganadores claros
+    const fav = pool.slice(0, 6)
+    return Math.random() < 0.55 ? fav[Math.floor(Math.random() * fav.length)] : pool[Math.floor(Math.random() * pool.length)]
+  }
+  const shuffled = [...names].sort(() => Math.random() - 0.5)
+  const voters = shuffled.slice(0, Math.max(1, names.length - 6))
+  const rows = voters.map((voter) => ({
+    voter,
+    votes: Object.fromEntries(cats.map((c) => [c.id, pick([...names].sort(() => Math.random() - 0.5), voter)])),
+  }))
+  testDb.save({ ...testDb.load(), rows })
 }

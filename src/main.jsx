@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import App from './App.jsx'
+import Root from './Root.jsx'
 import logo from './assets/logo.webp'
 import './styles.css'
 
@@ -12,6 +12,6 @@ document.head.appendChild(icon)
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <Root />
   </StrictMode>,
 )

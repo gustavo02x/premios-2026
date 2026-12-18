@@ -14,5 +14,16 @@ npm run build    # genera dist/index.html (un solo archivo, listo para subir)
 - **Dónde se guardan los votos:** variable `VITE_VOTES_ENDPOINT` (por ejemplo, la URL de un Google Apps Script).
   Sin ella, la web está en modo prueba: simula el envío y no guarda nada.
 
-## Flujo
-Inicio → ¿Quién eres? (tu nombre no aparece en tu votación) → 7 categorías → Resumen → Enviar → Gracias.
+## Pantallas
+- **Votación** (`/`): la que se abre con el QR.
+- **Pantalla para proyectar** (`#pantalla`): QR grande y contador en vivo.
+- **Panel del administrador** (`#admin`): resultados acumulados con PIN, cerrar o reabrir la votación y revelar ganadores.
+
+## Guardar los votos (Google Sheets)
+Sigue las instrucciones al inicio de `apps-script/Code.gs` y luego compila con la URL:
+```
+VITE_VOTES_ENDPOINT="https://script.google.com/macros/s/XXXX/exec" npm run build
+```
+
+## Probar sin Google
+`node mock/server.mjs` levanta un servidor local que imita al Apps Script (PIN 2026).

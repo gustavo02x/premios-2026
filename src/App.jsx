@@ -6,8 +6,9 @@ import Who from './components/Who'
 import Vote from './components/Vote'
 import Review from './components/Review'
 import Done from './components/Done'
+import Closed from './components/Closed'
 import { CATEGORIES, NAMES, TEAMS } from './data'
-import { submitVotes, loadDraft, saveDraft, hasVoted, resetAll, TEST_MODE } from './api'
+import { submitVotes, loadDraft, saveDraft, hasVoted, resetAll, getStatus, TEST_MODE } from './api'
 
 const AUTO_NEXT_MS = 650
 
@@ -21,7 +22,7 @@ export default function App() {
   const [state, setState] = useState(() => {
     if (hasVoted()) return { screen: 'done', voter: null, votes: {}, idx: 0, fresh: false }
     const d = loadDraft()
-    return d && d.screen !== 'done' ? { ...d, fresh: false } : { screen: 'intro', voter: null, votes: {}, idx: 0 }
+    return d && d.screen !== 'done' && d.screen !== 'closed' ? { ...d, fresh: false } : { screen: 'intro', voter: null, votes: {}, idx: 0 }
   })
   const [dir, setDir] = useState(1)
   const [fromReview, setFromReview] = useState(false)
@@ -33,10 +34,19 @@ export default function App() {
   const set = (patch) => setState((s) => ({ ...s, ...patch }))
 
   useEffect(() => {
-    if (screen !== 'done') saveDraft({ screen, voter, votes, idx })
+    if (screen !== 'done' && screen !== 'closed') saveDraft({ screen, voter, votes, idx })
   }, [screen, voter, votes, idx])
 
   useEffect(() => () => clearTimeout(timer.current), [])
+
+  // Si el administrador ya cerró la votación, se avisa de entrada.
+  useEffect(() => {
+    if (screen === 'done') return
+    getStatus()
+      .then((s) => s.open === false && setState((st) => (st.screen === 'done' ? st : { ...st, screen: 'closed' })))
+      .catch(() => {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [screen, idx])
@@ -88,8 +98,9 @@ export default function App() {
     try {
       await submitVotes({ voter, votes })
       go('done', { fresh: true })
-    } catch {
-      setError('No se pudo enviar. Revisa tu conexión e inténtalo otra vez.')
+    } catch (e) {
+      if (e.code === 'closed') go('closed')
+      else setError('No se pudo enviar. Revisa tu conexión e inténtalo otra vez.')
     } finally {
       setSending(false)
     }
@@ -141,6 +152,7 @@ export default function App() {
               onSend={send}
             />
           )}
+          {screen === 'closed' && <Closed />}
           {screen === 'done' && <Done testMode={TEST_MODE} onReset={reset} fresh={state.fresh} />}
         </motion.main>
       </AnimatePresence>
