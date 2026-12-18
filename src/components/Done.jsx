@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { RotateCcw } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 import Logo from './Logo'
 import Confetti from './Confetti'
 import Title from './Title'
 
-export default function Done({ testMode, onReset, fresh }) {
+export default function Done({ onReset, fresh }) {
   const [burst, setBurst] = useState(fresh ? 1 : 0)
   return (
     <section className="screen intro done">
@@ -18,7 +18,7 @@ export default function Done({ testMode, onReset, fresh }) {
         <motion.p className="lead" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }}>
           Los ganadores se revelan en la integración.
         </motion.p>
-        {testMode && (
+        {onReset && (
           <motion.button
             type="button"
             className="btn-ghost test"
@@ -27,7 +27,7 @@ export default function Done({ testMode, onReset, fresh }) {
             animate={{ opacity: 1 }}
             transition={{ delay: 1.4 }}
           >
-            <RotateCcw size={16} /> Votar de nuevo (modo prueba)
+            <Pencil size={16} /> Cambiar mis votos
           </motion.button>
         )}
       </div>

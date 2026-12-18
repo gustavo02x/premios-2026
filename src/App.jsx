@@ -7,7 +7,7 @@ import Review from './components/Review'
 import Done from './components/Done'
 import Closed from './components/Closed'
 import { CATEGORIES, NAMES, TEAMS } from './data'
-import { submitVotes, loadDraft, saveDraft, hasVoted, resetAll, getStatus, TEST_MODE } from './api'
+import { submitVotes, loadDraft, saveDraft, hasVoted, resetAll, getStatus } from './api'
 
 const AUTO_NEXT_MS = 650
 
@@ -38,11 +38,17 @@ export default function App() {
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  // Si el administrador ya cerró la votación, se avisa de entrada.
+  // Al abrir: si la votación está cerrada se avisa; si la hoja se vació (votos de prueba
+  // borrados), este celular olvida que ya votó y puede votar de nuevo.
   useEffect(() => {
-    if (screen === 'done') return
     getStatus()
-      .then((s) => s.open === false && setState((st) => (st.screen === 'done' ? st : { ...st, screen: 'closed' })))
+      .then((s) => {
+        if (s.open === false) setState((st) => (st.screen === 'done' ? st : { ...st, screen: 'closed' }))
+        else if (s.count === 0 && hasVoted()) {
+          resetAll()
+          setState({ screen: 'intro', votes: {}, idx: 0, fresh: false })
+        }
+      })
       .catch(() => {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -142,7 +148,7 @@ export default function App() {
             />
           )}
           {screen === 'closed' && <Closed />}
-          {screen === 'done' && <Done testMode={TEST_MODE} onReset={reset} fresh={state.fresh} />}
+          {screen === 'done' && <Done onReset={reset} fresh={state.fresh} />}
         </motion.main>
       </AnimatePresence>
     </MotionConfig>
